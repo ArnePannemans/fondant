@@ -18,6 +18,11 @@ RUN pip3 install fondant[aws,azure,gcp]@git+https://github.com/ml6team/fondant@$
 WORKDIR /component
 COPY src/ src/
 
+# Create a non-root user for security
+# This prevents the container from running as root, reducing the impact of potential security vulnerabilities
+RUN useradd --create-home --shell /bin/bash fondant && \
+    chown -R fondant:fondant /component
+
 FROM base as test
 COPY tests/ tests/
 RUN pip3 install --no-cache-dir -r tests/requirements.txt
@@ -25,4 +30,5 @@ RUN python -m pytest tests
 
 FROM base
 WORKDIR /component/src
+USER fondant
 ENTRYPOINT ["fondant", "execute", "main"]

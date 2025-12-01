@@ -20,4 +20,10 @@ WORKDIR /component/src
 # Copy over src-files
 COPY src/ .
 
+# Create a non-root user and switch to it for security
+# This prevents the container from running as root, reducing the impact of potential security vulnerabilities
+RUN useradd --create-home --shell /bin/bash fondant && \
+    chown -R fondant:fondant /component
+USER fondant
+
 ENTRYPOINT ["fondant", "execute", "main"]
