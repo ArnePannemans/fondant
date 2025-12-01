@@ -20,4 +20,10 @@ WORKDIR /component/src
 # Copy over src-files
 COPY src/ .
 
+# Create and switch to a non-root user for security
+# This mitigates CWE-269: Improper Privilege Management
+RUN useradd --create-home appuser && \
+    chown -R appuser:appuser /component
+USER appuser
+
 ENTRYPOINT ["fondant", "execute", "main"]
