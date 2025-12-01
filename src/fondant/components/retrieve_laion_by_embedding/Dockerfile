@@ -25,5 +25,13 @@ RUN python -m pytest tests
 
 FROM base
 WORKDIR /component/src
+
+# Security fix: Create non-root user to run the application
+# This follows the principle of least privilege and prevents potential
+# security issues from running the container as root (CWE-269)
+RUN useradd --create-home --shell /bin/bash appuser && \
+    chown -R appuser:appuser /component
+USER appuser
+
 ENTRYPOINT ["fondant", "execute", "main"]
 
